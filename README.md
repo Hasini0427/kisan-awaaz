@@ -352,13 +352,23 @@ If voice input is unavailable:
 - Otherwise, confirm that Gemini TTS generates the Telugu audio when the API key is configured.
 - Test the Repeat Audio option.
 
-### 6. Hindi Voice Testing
+### 6. Telugu Voice Compatibility
+
+- The application first checks for a native Telugu text-to-speech voice in the browser.
+- If a native Telugu voice is unavailable, it uses Gemini TTS as a fallback.
+- Microsoft Edge may use the native Telugu voice available on Windows.
+- Google Chrome may not have a Telugu voice installed on some Windows systems and may therefore depend on Gemini TTS.
+- Gemini TTS requires a valid `GEMINI_API_KEY` and available API quota.
+- Voice availability depends on the browser, operating system, installed voices, and API quota.
+- Written Telugu responses and mandi price information remain available even when Telugu audio is unavailable.
+
+### 7. Hindi Voice Testing
 
 - Select Hindi.
 - Confirm that the browser's Hindi voice plays the greeting and response.
 - Test the Repeat Audio option.
 
-### 7. Empty Data and Error Handling
+### 8. Empty Data and Error Handling
 
 - Test a crop for which market records are unavailable, if possible.
 - Confirm that the application displays an appropriate message instead of showing fabricated prices.
