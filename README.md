@@ -1,123 +1,406 @@
 # Kisan Awaaz — Voice-First Mandi Price Assistant
 
-Kisan Awaaz is a mobile-first web application designed for Indian farmers to check daily government-reported mandi prices using a simulated toll-free voice call in **Telugu** (`తెలుగు`) or **Hindi** (`हिन्दी`).
+Kisan Awaaz is a mobile-first, voice-based web application designed to help Indian farmers check daily mandi (agricultural market) prices through a simple simulated toll-free call experience.
 
-> **Important Note:** Kisan Awaaz is a **browser-based simulation** of a toll-free phone call. It does not place real telephone calls or connect to WhatsApp.
+Farmers can select Telugu (తెలుగు) or Hindi (हिन्दी), speak or type a crop name, and receive mandi price information from different markets. The application compares available market prices and provides voice responses to help farmers make more informed selling decisions.
+
+> **Important Note:** Kisan Awaaz is a browser-based simulation of a toll-free phone call. It does not place real telephone calls or connect to WhatsApp.
 
 ## Features
 
-- **Language-First Welcome & Voice Call Simulation**: Choose **Telugu** (`తెలుగు`) or **Hindi** (`हिन्दी`) on the welcome screen to enter the localized calling interface, hear a native greeting (when supported by browser voices, with clear written fallback otherwise), speak a crop name using `SpeechRecognition`, and hear a multi-market spoken price comparison.
-- **Text & Quick-Tap Fallback**: If microphone access or browser speech recognition is unavailable, farmers can type a crop name (in Telugu, Hindi, or English) or tap a supported crop button directly.
-- **Supported Crop Mapping**:
+- **Language-First Welcome Screen:** Choose Telugu (తెలుగు) or Hindi (हिन्दी) before entering the calling interface.
+- **Voice Call Simulation:** Start a simulated call and interact with the Kisan Awaaz assistant.
+- **Voice-Based Crop Search:** Speak a crop name using the browser's Speech Recognition feature.
+- **Telugu and Hindi Voice Support:** Provides spoken responses using native browser voices and Gemini-powered Telugu audio fallback.
+- **Text Input Fallback:** Type a crop name in Telugu, Hindi, or English when microphone access or speech recognition is unavailable.
+- **Quick Crop Selection:** Select commonly searched crops directly using buttons.
+- **Supported Crop Mapping:**
   - Tomato → `Tomato`
   - Paddy / Common Paddy → `Paddy(Common)`
-  - Rice → `Paddy(Common)` (with a clear notice that prices are for common paddy, not every rice variety)
+  - Rice → `Paddy(Common)` (with a notice that prices are for common paddy, not every rice variety)
   - Chilli / Green Chilli → `Green Chilli`
   - Cotton → `Cotton`
   - Maize / Corn → `Maize`
-- **Mandi Comparison Cards**: Displays market name, district, modal price per quintal (100 kg), min–max prices, variety, grade, and reporting date, sorted highest modal price first—along with a clear reminder that travel distance and transport costs also matter.
-- **Honest Empty-Data & Error Handling**: Never fabricates sample prices when a market has no report for the day or when the upstream service fails.
+- **Mandi Price Comparison Cards:** Displays market name, district, modal price per quintal (100 kg), minimum and maximum prices, variety, grade, and reporting date.
+- **Price Sorting:** Markets are displayed in descending order of modal price.
+- **Farmer-Friendly Recommendations:** Provides market price comparisons and reminds farmers to consider travel distance and transportation costs before choosing a market.
+- **Voice Replay:** Allows farmers to listen to the assistant's response again.
+- **Empty-Data and Error Handling:** Does not generate fake prices when market data is unavailable or the external service fails.
 
-## Tech Stack
+## Technology Stack
 
-- **Frontend**: React, Vite, TypeScript, Tailwind CSS, Browser Web Speech API (`SpeechRecognition` for voice input + `SpeechSynthesis` for Hindi audio)
-- **Backend**: Node.js + Express (`server.ts`) proxying `GET /api/mandi-prices` and serving `POST /api/tts` (Telugu speech synthesis via `gemini-3.8-flash-lite-tts` when `GEMINI_API_KEY` is configured)
-- **External Data Wrapper**: `https://api.dharun.dev/v1/mandi` (a third-party wrapper around government-reported Agmarknet data, not an official government-operated API)
+### Frontend
+- React 19
+- Vite 6
+- TypeScript
+- Tailwind CSS v4
+- Browser Web Speech API
+  - Speech Recognition for voice input
+  - Speech Synthesis for native browser voice output
 
-## Optional Gemini API Key (For Telugu Voice Audio)
+### Backend
+- Node.js 22
+- Express
+- TypeScript
+- Google Gemini API for Telugu text-to-speech
 
-- **`GEMINI_API_KEY` is optional for starting and exploring Kisan Awaaz.**
-- Without `GEMINI_API_KEY`, the server and Docker container still start normally: all mandi price lookups, crop comparisons, written Telugu responses, voice input, and Hindi browser voice work without any API key or Google Cloud Billing. A friendly notice explains that Telugu audio requires `GEMINI_API_KEY`.
-- **For judges or developers testing Telugu audio:** You can use your own free-tier Gemini API key from [Google AI Studio](https://aistudio.google.com/) (model: `gemini-3.8-flash-lite-tts`, no Google Cloud Billing required on the Gemini Developer API free tier). Never commit `.env` or share your key in source files.
+### Voice Processing
+
+**Telugu:**
+- First checks whether a native Telugu browser voice is available.
+- Uses the native voice when supported.
+- If a native Telugu voice is unavailable, uses Gemini TTS when `GEMINI_API_KEY` is configured.
+- Gemini TTS first tries `gemini-3.8-flash-lite-tts` and can fall back to `gemini-3.8-flash-tts` when required.
+- Includes audio caching for repeated playback.
+
+**Hindi:**
+- Uses the browser's native Hindi Speech Synthesis voice when available.
+
+### External Mandi Data Service
+
+The application retrieves mandi information through:
+
+https://api.dharun.dev/v1/mandi
+
+This is a third-party wrapper around government-reported Agmarknet data. It is not an official government-operated API.
+
+## Requirements
+
+Before running Kisan Awaaz, make sure you have:
+
+- Windows, macOS, or Linux.
+- Google Chrome or Microsoft Edge (recommended).
+- Docker Desktop with Docker Compose, OR Node.js 22 or later.
+- An internet connection for mandi data retrieval and Gemini-powered Telugu audio.
+- Microphone access for voice input.
+
+**Note:** A Gemini API key is optional. It is not required to start the application or use its main mandi price features.
+
+## Environment Setup (.env)
+
+Before running the application, you can create a `.env` file in the root project folder.
+
+The `.env` file is used to store environment variables, including the optional Gemini API key.
+
+### Step 1: Create the .env file
+
+First, make sure you are inside the project folder containing `package.json` and `docker-compose.yml`.
+
+Copy the example environment file.
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux / macOS:**
 
 ```bash
 cp .env.example .env
-# Then add your key to .env (which is gitignored):
-# GEMINI_API_KEY=your_google_ai_studio_api_key
 ```
 
-## Running with Docker (Recommended)
+### Step 2: Configure the environment variables
 
-No API keys, Cloud Billing, or database setup are required to start the app:
+Open the newly created `.env` file.
+
+It contains:
+
+```env
+PORT=3000
+NODE_ENV=development
+GEMINI_API_KEY=
+```
+
+To enable Gemini-powered Telugu audio, add your API key:
+
+```env
+GEMINI_API_KEY=your_google_ai_studio_api_key
+```
+
+You can obtain a Gemini API key from:
+
+https://aistudio.google.com/
+
+### Important Notes
+
+- Creating `.env` is optional for application startup.
+- `GEMINI_API_KEY` is optional and is only required for Gemini-powered Telugu audio when a native Telugu browser voice is unavailable.
+- Without an API key, the application can still start, retrieve mandi prices, display written responses, and use available browser voices.
+- The `.env` file must remain private.
+- Never upload your actual `.env` file or API key to GitHub.
+- The `.env.example` file is provided as a safe template without a real API key.
+
+## How to Run Using Docker (Recommended)
+
+Docker is the recommended way to run Kisan Awaaz.
+
+### Step 1: Install Docker Desktop
+
+Download and install Docker Desktop:
+
+https://www.docker.com/products/docker-desktop/
+
+Start Docker Desktop and make sure it is running.
+
+### Step 2: Clone the GitHub Repository
+
+Open PowerShell or a terminal and run:
+
+```bash
+git clone https://github.com/Hasini0427/kisan-awaaz.git
+```
+
+Enter the project folder:
+
+```bash
+cd kisan-awaaz
+```
+
+### Step 3: Create the .env File (Optional)
+
+If you want to enable Gemini-powered Telugu audio, follow the Environment Setup instructions above and add your API key.
+
+If you only want to start and explore the application, you can skip this step.
+
+### Step 4: Build and Start the Application
+
+Run:
 
 ```bash
 docker compose up --build
 ```
 
-To enable Telugu voice audio in Docker, either put `GEMINI_API_KEY=...` in a local `.env` file or pass it in your shell:
+Docker automatically:
+- Builds the application image.
+- Installs the required dependencies.
+- Builds the frontend.
+- Starts the backend server.
+- Exposes the application on port `3000`.
+
+No database setup or API key is required for basic startup.
+
+### Step 5: Open the Application
+
+Open Google Chrome or Microsoft Edge and visit:
+
+http://localhost:3000
+
+The Kisan Awaaz welcome screen should appear.
+
+### Step 6: Stop the Application
+
+Press `Ctrl + C` in the terminal.
+
+To stop and remove the containers, run:
 
 ```bash
-GEMINI_API_KEY=your_google_ai_studio_api_key docker compose up --build
+docker compose down
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) in a modern browser (Google Chrome or Microsoft Edge recommended for microphone `SpeechRecognition` and Hindi `SpeechSynthesis`).
+## How to Run Without Docker
 
-## Running Locally Without Docker
+Kisan Awaaz can also be started directly using Node.js.
 
-Requires **Node.js 22+**:
+### Step 1: Install Node.js
+
+Download Node.js 22 or later:
+
+https://nodejs.org/
+
+Verify the installation:
+
+```bash
+node --version
+npm --version
+```
+
+### Step 2: Clone the Repository
+
+```bash
+git clone https://github.com/Hasini0427/kisan-awaaz.git
+```
+
+Enter the project folder:
+
+```bash
+cd kisan-awaaz
+```
+
+### Step 3: Install Dependencies
+
+Run:
 
 ```bash
 npm install
+```
+
+### Step 4: Create the .env File (Optional)
+
+If you want Gemini-powered Telugu audio, create `.env` using `.env.example` and add your API key as explained in the Environment Setup section.
+
+This step is optional.
+
+### Step 5: Start the Application
+
+Run:
+
+```bash
 npm run dev
 ```
 
-*(Optional)* Add `GEMINI_API_KEY=...` to `.env` before running `npm run dev` to enable Telugu audio playback.
+### Step 6: Open the Application
 
-Open [http://localhost:3000](http://localhost:3000).
+Visit:
 
-To run a production build locally:
+http://localhost:3000
+
+## API Endpoints
+
+The backend provides the following endpoints:
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/mandi-prices` | GET | Retrieves mandi price information |
+| `/api/tts` | POST | Generates Telugu speech audio |
+| `/api/tts/status` | GET | Checks Telugu TTS configuration |
+
+### 1. Test the Mandi Prices Endpoint
+
+Example request:
 
 ```bash
-npm run build
-NODE_ENV=production npm start
+curl "http://localhost:3000/api/mandi-prices?commodity=Tomato&state=Telangana"
 ```
+
+Expected response:
+
+JSON containing:
+- `data`: Array of available market price records.
+- `meta`: Retrieval timestamp and source attribution.
+
+Test validation error handling:
+
+```bash
+curl -i "http://localhost:3000/api/mandi-prices"
+```
+
+Expected result:
+
+HTTP `400` with an error message indicating that a valid commodity name is required.
+
+### 2. Test the Telugu TTS Endpoint
+
+Check configuration status:
+
+```bash
+curl "http://localhost:3000/api/tts/status"
+```
+
+Test speech synthesis when a Gemini API key is configured:
+
+```bash
+curl -X POST "http://localhost:3000/api/tts" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"నమస్కారం! ఈ రోజు టమాటా ధర క్వింటాల్‌కు 2,400 రూపాయలు.","language":"te"}'
+```
+
+Expected behavior:
+
+- When Gemini TTS is available, the endpoint returns audio data such as `audioBase64`, `mimeType`, and the model used.
+- When `GEMINI_API_KEY` is missing, it returns an appropriate configuration error.
+- If Gemini quota or service availability prevents audio generation, the application can still display written responses and use an available native Telugu browser voice.
 
 ## Testing the Application
 
-1. **Test the Mandi Prices Endpoint**:
+Follow these steps to test the main application features.
 
-   ```bash
-   curl "http://localhost:3000/api/mandi-prices?commodity=Tomato&state=Telangana"
-   ```
+### 1. Language Selection
 
-   Expected response: JSON containing `data` (array of market price records) and `meta` (retrieval timestamp and Agmarknet attribution).
+- Open the welcome screen.
+- Select Telugu or Hindi.
+- Confirm that the calling interface opens in the selected language.
+- Check that the default state is Telangana.
 
-   Test validation error handling:
+### 2. Voice Interaction
 
-   ```bash
-   curl -i "http://localhost:3000/api/mandi-prices"
-   ```
+- Start the simulated call.
+- Allow microphone access when requested.
+- Speak a crop name, such as Tomato or Paddy.
+- Check whether the application recognizes the crop.
 
-   Expected response: HTTP `400` with `{ "error": "A valid commodity name is required." }`.
+### 3. Text and Quick-Tap Fallback
 
-2. **Test the Telugu TTS Endpoint**:
+If voice input is unavailable:
 
-   Check configuration status:
+- Enter a crop name in the text box.
+- Alternatively, select a crop using the quick-selection buttons.
+- Confirm that the application retrieves the corresponding mandi information.
 
-   ```bash
-   curl "http://localhost:3000/api/tts/status"
-   ```
+### 4. Mandi Price Comparison
 
-   Test speech synthesis (when `GEMINI_API_KEY` is configured):
+- Search for a crop such as Tomato.
+- Check the available market records.
+- Confirm that markets are sorted by descending modal price.
+- Verify the reporting date and price per quintal.
+- Check the reminder about transportation costs and travel distance.
 
-   ```bash
-   curl -X POST "http://localhost:3000/api/tts" \
-     -H "Content-Type: application/json" \
-     -d '{"text":"నమస్కారం! ఈ రోజు టమాటా ధర క్వింటాల్‌కు 2,400 రూపాయలు.","language":"te"}'
-   ```
+### 5. Telugu Voice Testing
 
-   - With `GEMINI_API_KEY` set: returns HTTP `200` JSON with `{ "audioBase64": "...", "mimeType": "audio/wav", "model": "gemini-3.8-flash-lite-tts" }`.
-   - Without `GEMINI_API_KEY` set: returns HTTP `503` JSON with `{ "code": "MISSING_API_KEY", ... }` while the rest of the app continues working normally.
+- Select Telugu.
+- If a native Telugu browser voice is available, confirm that it speaks the response.
+- Otherwise, confirm that Gemini TTS generates the Telugu audio when the API key is configured.
+- Test the Repeat Audio option.
 
-3. **Test the Frontend Voice & Fallback Flow**:
-   - Open the app on the welcome screen and select **తెలుగు – Telugu** or **हिन्दी – Hindi**.
-   - Confirm the calling interface opens completely in the chosen language (state defaults to **Telangana**).
-   - **Telugu:** When `GEMINI_API_KEY` is configured, listen to the generated Telugu voice greeting and tap **మళ్ళీ వినండి (Repeat Audio)** to confirm cached replay; when no key is set, confirm the friendly setup banner appears and all mandi features still work.
-   - **Hindi:** Confirm browser `SpeechSynthesis` plays Hindi responses and Repeat Audio works without requiring `GEMINI_API_KEY`.
-   - Speak a crop name (e.g., *"టమాటా"*, *"टमाटर"*, *"Paddy"*, *"Rice"*, *"Green Chilli"*, *"Cotton"*, or *"Maize"*), or use the text box / crop buttons.
+### 6. Hindi Voice Testing
+
+- Select Hindi.
+- Confirm that the browser's Hindi voice plays the greeting and response.
+- Test the Repeat Audio option.
+
+### 7. Empty Data and Error Handling
+
+- Test a crop for which market records are unavailable, if possible.
+- Confirm that the application displays an appropriate message instead of showing fabricated prices.
 
 ## Data Source Attribution
 
-Mandi prices from Agmarknet, published on data.gov.in under the Government Open Data License - India.
+Mandi price information is retrieved through a third-party wrapper around government-reported Agmarknet data.
 
-Official dataset: [https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070](https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070)
+Official government dataset:
+
+https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070
+
+Source: Agmarknet, published on data.gov.in under the Government Open Data License - India.
+
+The displayed modal price represents the reported market price per quintal (100 kg).
+
+Actual farmer returns may differ because of transportation, handling, quality, and other costs.
+
+## Limitations
+
+- The current application is a prototype with a simulated call experience, not a real toll-free telephone service.
+- Telugu and Hindi are the currently supported interface languages.
+- Voice recognition and native voice availability depend on the browser and operating system.
+- Gemini-powered Telugu audio depends on API configuration, model availability, and usage quotas.
+- Mandi data availability depends on the third-party service and its upstream data source.
+- Not every market reports prices every day.
+- The application does not currently calculate actual travel distances or transportation expenses.
+- An internet connection is required for live mandi data retrieval and Gemini-powered audio.
+
+## Future Enhancements
+
+- Add support for more Indian languages.
+- Introduce real telephone-based interaction.
+- Add location-based mandi recommendations.
+- Include transportation cost estimates.
+- Improve offline accessibility and low-network support.
+- Expand crop and market coverage.
+
+## Repository
+
+GitHub Repository:
+
+https://github.com/Hasini0427/kisan-awaaz
+
+**Kisan Awaaz — Helping farmers make informed market decisions through voice-first technology.**
