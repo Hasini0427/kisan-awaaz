@@ -1,0 +1,6 @@
+{
+  "name": "Kisan Awaaz",
+  "description": "Voice-first mandi price assistant for Indian farmers in Telugu and Hindi.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
